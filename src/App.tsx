@@ -46,9 +46,9 @@ const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab]
 const stockLabel = (quantity: number) => quantity === 0 ? 'Out of Stock' : quantity <= 5 ? `Only ${quantity} Left` : 'In Stock';
 const waLink = (message: string) => `https://wa.me/254112560559?text=${encodeURIComponent(message)}`;
 const slugify = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const productPath = (product: Product) => `/product/${slugify(product.name)}`;
+const productPath = (product: Product) => isUuid(product.id) ? `/product/${product.id}` : `/product/${slugify(product.name)}`;
 const absUrl = (path: string) => new URL(path, window.location.origin).href;
-const productWaLink = (product: Product) => waLink(`Hello Scott Furniture, I would like to order ${product.name}.\nPrice: ${money(product.price)}\nView product: ${absUrl(productPath(product))}\nPhoto: ${absUrl(product.image_url)}`);
+const productWaLink = (product: Product) => { const priceText = product.price === null ? 'Call for Price' : `KSh ${product.price.toLocaleString('en-KE')}`; const link = `https://www.scottsfurniture.co.ke${productPath(product)}`; return waLink(`Hello Scott Furniture Enterprises, I would like to order:\n*Product:* ${product.name}\n*Price:* ${priceText}\n*Link:* ${link}`); };
 
 function Logo({ light = false }: { light?: boolean }) {
   return <div className={`flex items-center gap-3 ${light ? 'text-white' : 'text-[#2B1A12]'}`}><img src="/logo.png" alt="Scott Furniture Enterprises logo" className="h-10 w-10 rounded-full border border-[#F5B301] object-contain" /><div><div className="font-display text-lg font-semibold leading-none">Scott Furniture</div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.25em] opacity-70">Enterprises · Nairobi</div></div></div>;

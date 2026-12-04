@@ -4,49 +4,48 @@
 
 - Scott Furniture Enterprises — premium office, home & executive furniture e-commerce in Nairobi, Kenya.
 - Location: KenAfric Business Park, Ruaraka, Nairobi. Delivery across Nairobi & Kenya.
-- Customers: offices, schools, hospitals, churches, and home buyers; bulk quote flow targets institutional buyers.
-- Core actions: browse/shop 23 products, checkout via M-PESA + WhatsApp order handoff, request bulk quotes, contact/about/help pages.
-- Hidden admin dashboard at `/admin` for product, order, quote, and settings management.
+- Customers: offices, schools, hospitals, churches, home buyers; bulk quote flow targets institutional buyers.
+- Core actions: browse 23 products, checkout via M-PESA + WhatsApp handoff, bulk quotes, contact/about/help pages.
+- Hidden admin dashboard at `/admin` for products, orders, quotes, settings.
 
 ## Brand personality & voice
 
-- Elegant, premium, luxury furniture tone — "Office Furniture That Means Business."
-- Professional and trustworthy; warm but not playful.
+- Elegant, premium, luxury tone — "Office Furniture That Means Business."
+- Professional, trustworthy; warm but not playful.
 - Kenya-localized: KES pricing, M-PESA, WhatsApp ordering, Nairobi/Ruaraka emphasis.
 
 ## Visual design & UX direction
 
-- Palette: Dark Brown `#2B1A12` (header/footer/headings), Warm Brown `#5C3A21` (buttons/accents), Cream White `#F9F5F0` (page bg), Pure White `#FFFFFF` (product cards), Yellow `#F5B301` used sparingly (price tags, small highlights, WhatsApp button). Gold/brown tones dominate; never a yellow-themed site.
-- `/logo.png` used in navbar (next to wordmark), as circular gold-bordered badge on hero, and as favicon.
-- Mobile-first, Android-optimized; lots of white space, clean typography.
-- Shop: grid with category filters, search, price sort (low→high / high→low).
-- Product detail: 4-view gallery (Front full, Side left crop, Detail 200% center zoom, Full padded zoom-out); labeled thumbnails; click swaps main image with smooth zoom; swipe on mobile; fullscreen zoom.
-- Homepage hero: auto-playing 5s product slideshow (desktop; hero text layout kept on mobile) pulling featured items from Supabase — starts with 3-Link Visitors Chair, has prev/next arrows, dot indicators, product name, KSh price, WhatsApp Order CTA; tapping photo opens product page.
-- Cart + checkout: quantity controls; checkout form (Name/Phone/Location in Nairobi); shows M-PESA Paybill 247247 Account 560559 with Copy button + "I Have Paid" button; sends full cart details to WhatsApp `wa.me/254112560559`.
-- Footer: dark brown bg, white text; logo, quick links, categories, full contact, M-PESA details, social icons (Facebook/Instagram), `/admin` link.
-- Header/hero: dark brown bg, white text; social icons; hero CTA buttons (Shop Now = warm brown, Request Bulk Quote = white outline).
-- Admin dashboard uses same elegant brown/white/yellow theme.
+- Palette: Dark Brown `#2B1A12` (header/footer/headings), Warm Brown `#5C3A21` (buttons/accents), Cream `#F9F5F0` (page bg), White (product cards), Yellow `#F5B301` sparingly (price tags, WhatsApp button). Never a yellow-themed site.
+- `/logo.png` in navbar, circular gold-bordered hero badge, favicon.
+- Mobile-first, Android-optimized; generous white space, clean typography.
+- Shop: grid with category filters, search, price sort.
+- Product detail: 4-view gallery (Front, Side left, Detail 200% zoom, Full padded zoom-out); labeled thumbnails; click swaps with smooth zoom; mobile swipe; fullscreen zoom.
+- Homepage hero: 5s auto-slideshow of featured Supabase products (starts with 3-Link Visitors Chair), prev/next arrows, dots, product name, KSh price, WhatsApp CTA; photo taps open product page.
+- Cart/checkout: quantity controls; Name/Phone/Location form; M-PESA Paybill 247247 Account 560559 with Copy + "I Have Paid"; full cart details to WhatsApp.
+- Footer: dark brown, white text; logo, links, categories, contacts, M-PESA details, Facebook/Instagram, `/admin` link.
+- Admin uses same brown/white/yellow theme.
 
 ## Decisions, constraints & rationale
 
-- Exact 23-product catalog with fixed KES prices; two products are "Call for Price" (3-Seater Waiting Bench Silver Mesh, Glass Display Cabinet). Do not invent other prices or phone numbers.
-- Persistent data via Supabase tables: products, orders, quotes, settings. Live products table schema: integer stock flag (1/0), no `stock_status` column; admin save payloads match this exactly.
-- Shareable product URLs: `/product/:slug` (slug = product name), with `?product=:id` also supported; server rewrite rule so shared links open directly.
-- WhatsApp "Order on WhatsApp" buttons pre-fill: product name, KSh price, live product URL (`window.location.origin` + product path), and public Supabase image URL so WhatsApp renders photo preview. Applies to product pages and hero slideshow.
-- `index.html`: all Bolt.new meta/icons removed; favicon `/logo.png`; title "Scott Furniture Enterprises | Office & Home Furniture Nairobi"; OG/Twitter tags with og:url `https://scottsfurniture.co.ke` (og:image/twitter:image currently set to that origin URL, not an actual image file), twitter:card `summary_large_image`.
-- Placeholder product images used for now (same photo, different crops per view); user will upload real photos later.
-- Admin demo login: `director@scottfurniture.co.ke` / `Scott2026` (changeable later); only via footer `/admin`.
-- Bulk quote requests route to both `help@scottfurniture.co.ke` and `director@scottfurniture.co.ke`.
-- Do not mention Eldoret anywhere.
-- SEO targets: "Office Furniture Nairobi, Executive Desk Kenya, Furniture Ruaraka, Recliner Kenya."
+- Exact 23-product catalog with fixed KES prices; two items "Call for Price" (3-Seater Waiting Bench Silver Mesh, Glass Display Cabinet). Do not invent prices or phone numbers.
+- Supabase tables: products, orders, quotes, settings. Products schema: integer stock flag (1/0), no `stock_status`; admin payloads match.
+- Product routes now use clean `/product/{supabase-id}` (replacing the older slug/`?product=` approach); `/product/*` links open the product directly.
+- Standardized WhatsApp order message (product pages + hero): `Hello Scott Furniture Enterprises, I would like to order: *Product:* {name} *Price:* KSh {price} *Link:* https://www.scottsfurniture.co.ke/product/{id}` — exactly one URL, at the very end, so WhatsApp renders a preview card. Target number: 254112560559.
+- Netlify Edge Function `netlify/edge-functions/product-og.ts` (configured in `netlify.toml` on `/product/*`): for bot User-Agents (WhatsApp, facebookexternalhit, Twitterbot, bot) returns lightweight HTML with og:title "{name} - KSh {price}", og:description "Order from Scott Furniture Enterprises Nairobi. Free delivery within Nairobi.", og:image (product image_url), og:url, twitter:card summary_large_image; humans pass through via `context.next()`. Fetches product via Supabase REST using `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (with fallbacks hardcoded; proper env vars needed in Netlify).
+- Canonical domain: `https://www.scottsfurniture.co.ke` in WhatsApp links/og:url; preview cards only work once domain is live on Netlify.
+- `index.html`: Bolt meta removed; favicon `/logo.png`; title/OG/Twitter tags present.
+- Placeholder product images (same photo, different crops); real photos pending upload.
+- Admin demo login: `director@scottfurniture.co.ke` / `Scott2026`; only via footer `/admin`.
+- Bulk quote emails: `help@` + `director@scottfurniture.co.ke`.
+- Never mention Eldoret.
+- SEO: "Office Furniture Nairobi, Executive Desk Kenya, Furniture Ruaraka, Recliner Kenya."
 - Social: Facebook `profile.php?id=61577391937996`, Instagram `scott_furniture_enteprises`.
-- Publishing to GitHub/domain is done by the user; workspace has no GitHub connection. Build (type check + production) verified passing.
+- User handles GitHub/domain publishing; no workspace GitHub connection. Build verified passing.
 
 ## Open questions & assumptions
 
-- Admin: login, stock updates, order viewing, and product add/edit/delete work; 4-photo replacement, quote management, and settings editing (WhatsApp number, M-PESA, emails, password change) still to be implemented.
-- Admin analytics (Total Sales, Total Orders, Top Products) specified but implementation status unclear.
-- WhatsApp order handoff, bulk-quote email routing, and WhatsApp image preview not runtime-verified end-to-end.
-- OG/Twitter `og:image`/`twitter:image` point to `https://scottsfurniture.co.ke` (a page URL, not an image asset) — a proper image file may be needed for rich previews.
-- Real product photos pending user upload; placeholder crops used for all 4 gallery views.
-- Assumed Supabase project/credentials configured; no explicit schema migration details captured.
+- Admin: 4-photo replacement, quote management, and settings editing still to be implemented; analytics (Total Sales/Orders, Top Products) status unclear.
+- WhatsApp handoff, bulk-quote email routing, and new edge-function OG previews not runtime-verified end-to-end (OG previews blocked until domain is live on Netlify).
+- Real product photos pending user upload.
+- Supabase credentials assumed configured; edge function relies on env vars being set in Netlify.
