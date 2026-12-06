@@ -35,7 +35,7 @@ export default async (request: Request, context: Context) => {
     const rawImage = Array.isArray(product.images) ? product.images.find(Boolean) : null;
     const imageUrl = rawImage?.startsWith("http")
       ? rawImage
-      : `https://scottsfurniture.co.ke${rawImage ?? "/logo.png"}`;
+      : `https://scottsfurniture.co.ke/logo.png`;
     const price = product.price === null ? "Call for Price" : `KSh ${Number(product.price).toLocaleString("en-KE")}`;
     const productUrl = `https://scottsfurniture.co.ke/product/${encodeURIComponent(productId)}`;
 

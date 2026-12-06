@@ -5,3 +5,7 @@
 [[edge_functions]]
   function = "product-og"
   path = "/product/*"
+
+[[edge_functions]]
+  function = "sitemap"
+  path = "/sitemap.xml"
