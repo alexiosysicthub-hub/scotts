@@ -20,6 +20,7 @@
 - `/logo.png` in navbar, circular gold-bordered hero badge, favicon.
 - Mobile-first, Android-optimized; generous white space, clean typography.
 - Shop: grid with category filters, search, price sort.
+- Loading states: while products load, show centered `/logo.png` on white with soft pulse animation; never flash "No products yet" during loading. Logo fades out over 300ms when data arrives; empty-state message only after loading truly finishes with 0 products. Also masks slow/timing-out Supabase fetches.
 - Product detail: 4-view gallery (Front, Side left, Detail 200% zoom, Full padded zoom-out); labeled thumbnails; click swaps with smooth zoom; mobile swipe; fullscreen zoom.
 - Homepage hero: 5s auto-slideshow of featured Supabase products (starts with 3-Link Visitors Chair), prev/next arrows, dots, product name, KSh price, WhatsApp CTA; photo taps open product page.
 - Cart/checkout: quantity controls; Name/Phone/Location form; M-PESA Paybill 247247 Account 560559 with Copy + "I Have Paid"; full cart details to WhatsApp.
@@ -29,11 +30,11 @@
 ## Decisions, constraints & rationale
 
 - Exact 23-product catalog with fixed KES prices; two items "Call for Price" (3-Seater Waiting Bench Silver Mesh, Glass Display Cabinet). Do not invent prices or phone numbers.
-- Supabase tables: products, orders, quotes, settings. Products schema: integer stock flag (1/0), no `stock_status`; admin payloads match.
-- Product routes now use clean `/product/{supabase-id}` (replacing the older slug/`?product=` approach); `/product/*` links open the product directly.
-- Standardized WhatsApp order message (product pages + hero): `Hello Scott Furniture Enterprises, I would like to order: *Product:* {name} *Price:* KSh {price} *Link:* https://www.scottsfurniture.co.ke/product/{id}` — exactly one URL, at the very end, so WhatsApp renders a preview card. Target number: 254112560559.
-- Netlify Edge Function `netlify/edge-functions/product-og.ts` (configured in `netlify.toml` on `/product/*`): for bot User-Agents (WhatsApp, facebookexternalhit, Twitterbot, bot) returns lightweight HTML with og:title "{name} - KSh {price}", og:description "Order from Scott Furniture Enterprises Nairobi. Free delivery within Nairobi.", og:image (product image_url), og:url, twitter:card summary_large_image; humans pass through via `context.next()`. Fetches product via Supabase REST using `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (with fallbacks hardcoded; proper env vars needed in Netlify).
-- Canonical domain: `https://www.scottsfurniture.co.ke` in WhatsApp links/og:url; preview cards only work once domain is live on Netlify.
+- Supabase tables: products, orders, quotes, settings. Products schema: integer stock flag (1/0), no `stock_status`; admin payloads match. Optional `site_content` table (hero/banner storage) not yet created in Supabase — harmless console error until its SQL is run.
+- Product routes use clean `/product/{supabase-id}`; `/product/*` links open the product directly.
+- Standardized WhatsApp order message (product pages + hero): `Hello Scott Furniture Enterprises, I would like to order: *Product:* {name} *Price:* KSh {price} *Link:* https://www.scottsfurniture.co.ke/product/{id}` — exactly one URL, at the very end. Target number: 254112560559.
+- Netlify Edge Function `netlify/edge-functions/product-og.ts` (`/product/*` in `netlify.toml`): for bot User-Agents returns lightweight HTML with OG/Twitter tags (og:image from product image_url); humans pass through. Fetches product via Supabase REST using `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (with fallbacks; proper env vars needed in Netlify).
+- Canonical domain: `https://www.scottsfurniture.co.ke`; OG preview cards only work once domain is live on Netlify.
 - `index.html`: Bolt meta removed; favicon `/logo.png`; title/OG/Twitter tags present.
 - Placeholder product images (same photo, different crops); real photos pending upload.
 - Admin demo login: `director@scottfurniture.co.ke` / `Scott2026`; only via footer `/admin`.
@@ -46,6 +47,7 @@
 ## Open questions & assumptions
 
 - Admin: 4-photo replacement, quote management, and settings editing still to be implemented; analytics (Total Sales/Orders, Top Products) status unclear.
-- WhatsApp handoff, bulk-quote email routing, and new edge-function OG previews not runtime-verified end-to-end (OG previews blocked until domain is live on Netlify).
+- `site_content` SQL not yet run by user — hero/banner admin pending.
+- WhatsApp handoff, bulk-quote email routing, and OG previews not runtime-verified end-to-end (OG blocked until domain is live on Netlify).
 - Real product photos pending user upload.
 - Supabase credentials assumed configured; edge function relies on env vars being set in Netlify.
